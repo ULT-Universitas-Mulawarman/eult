@@ -142,12 +142,13 @@
 #--------------------------------------------------------------------
 
 # EULT_OSM_URL = https://osm.unmul.ac.id
+# Verifikasi sertifikat SSL koneksi ke OSM (default: true; jangan matikan di production).
+# EULT_OSM_VERIFY_SSL = true
+# Masa simpan cache token /auth OSM dalam detik (default: 300, maks: 3600; 0 = nonaktif).
+# EULT_OSM_TOKEN_TTL = 300
 # EULT_OSM_PLPKKN_USER =
 # EULT_OSM_PLPKKN_PASS =
 # EULT_OSM_PLPKKN_KEY =
-# EULT_OSM_SIMKEU_USER =
-# EULT_OSM_SIMKEU_PASS =
-# EULT_OSM_SIMKEU_KEY =
 # EULT_OSM_BAHASA_USER =
 # EULT_OSM_BAHASA_PASS =
 # EULT_OSM_BAHASA_KEY =
@@ -182,7 +183,7 @@
 #      isi bila ingin kunci tautan tiket terpisah dari kunci framework)
 #  [ ] EULT_DB_* (database utama) + EULT_DBULT_* (database referensi)
 #  [ ] EULT_MAIL_* lengkap termasuk EULT_MAIL_PASS (App Password Gmail)
-#  [ ] EULT_OSM_* (URL + 3 set kredensial: PLPKKN, SIMKEU, BAHASA)
+#  [ ] EULT_OSM_* (URL + 2 set kredensial: PLPKKN, BAHASA)
 #  [ ] User DB punya SELECT ke db utama + db referensi; FK menunjuk
 #      ke database referensi yang sama dengan EULT_DBULT_NAME
 #--------------------------------------------------------------------

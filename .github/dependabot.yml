@@ -9,6 +9,11 @@ updates:
     allow:
       - dependency-name: "codeigniter4/*"
       - dependency-type: "direct"
+    # PHPUnit 13+ membutuhkan PHP >= 8.4 dan di luar dukungan CI4 4.7 (^10.5.16 || ^11.2),
+    # sementara CI (tests.yml) menjaga kompatibilitas minimum PHP 8.2 & 8.3.
+    ignore:
+      - dependency-name: "phpunit/phpunit"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

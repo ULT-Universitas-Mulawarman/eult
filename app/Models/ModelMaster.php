@@ -521,28 +521,20 @@ class ModelMaster extends \CodeIgniter\Model
 
     /**
      * Subquery SQL yang memilih tepat satu baris disposisi terakhir per tiket
-     * menggunakan kunci komposit (disposisiTicketId, MAX(disposisiTanggal), MAX(disposisiUnit)).
+     * menggunakan kunci komposit (disposisiTicketId, disposisiTanggal, disposisiUnit).
+     *
+     * Memakai anti-join NOT EXISTS atas PRIMARY KEY komposit `d_disposisi` agar
+     * MariaDB tidak mengonversi subquery bersarang menjadi LATERAL DERIVED yang
+     * memindai ulang seluruh tabel per baris (penyebab 504 timeout pada grup unit besar).
      */
     protected function subDisposisiTerakhir(): string
     {
-        $subTgl = $this->db->table('d_disposisi')
-            ->select('disposisiTicketId, MAX(disposisiTanggal) AS maxTanggal')
-            ->groupBy('disposisiTicketId')
-            ->getCompiledSelect();
-
-        $subKunci = $this->db->newQuery()
-            ->select('dt.disposisiTicketId, dt.disposisiTanggal AS maxTanggal, MAX(dt.disposisiUnit) AS maxUnit')
-            ->from('d_disposisi dt')
-            ->join('(' . $subTgl . ') st', 'dt.disposisiTicketId = st.disposisiTicketId AND dt.disposisiTanggal = st.maxTanggal')
-            ->groupBy(['dt.disposisiTicketId', 'dt.disposisiTanggal'])
-            ->getCompiledSelect();
-
-        return $this->db->newQuery()
+        return $this->db->table('d_disposisi')
             ->select('d_disposisi.*')
-            ->from('(' . $subKunci . ') as dk')
-            ->join(
-                'd_disposisi',
-                'd_disposisi.disposisiTicketId = dk.disposisiTicketId AND d_disposisi.disposisiTanggal = dk.maxTanggal AND d_disposisi.disposisiUnit = dk.maxUnit'
+            ->where(
+                'NOT EXISTS (SELECT 1 FROM d_disposisi d2 WHERE d2.disposisiTicketId = d_disposisi.disposisiTicketId AND (d2.disposisiTanggal > d_disposisi.disposisiTanggal OR (d2.disposisiTanggal = d_disposisi.disposisiTanggal AND d2.disposisiUnit > d_disposisi.disposisiUnit)))',
+                null,
+                false
             )
             ->getCompiledSelect();
     }

@@ -357,6 +357,7 @@ class AdminViewsTest extends CIUnitTestCase
         $this->assertStringContainsString('<b>Pesan:</b> Mohon proses legalisir untuk keperluan CPNS.', $copyHtml);
         $this->assertStringContainsString('<b>Tgl Tiket:</b> 13 September 2026 11:00 WITA', $copyHtml);
         $this->assertStringContainsString('<b>Status Tiket:</b> Dalam Proses', $copyHtml);
+        $this->assertStringContainsString("<b>DETAIL TIKET E-ULT</b><br><br>\n<b>Nomor Tiket:</b> TK-2026-901<br><br>\n<b>Nama:</b> Rina Kartika", $copyHtml);
 
         $copyText = $copyBtn->getAttribute('data-copy-text');
         $this->assertNotEmpty($copyText, 'Atribut data-copy-text tidak boleh kosong.');
@@ -371,6 +372,7 @@ class AdminViewsTest extends CIUnitTestCase
         $this->assertStringContainsString('Pesan: Mohon proses legalisir untuk keperluan CPNS.', $copyText);
         $this->assertStringContainsString('Tgl Tiket: 13 September 2026 11:00 WITA', $copyText);
         $this->assertStringContainsString('Status Tiket: Dalam Proses', $copyText);
+        $this->assertStringContainsString("DETAIL TIKET E-ULT\n\nNomor Tiket: TK-2026-901\n\nNama: Rina Kartika", $copyText);
 
         // Pastikan handler JS clipboard disertakan
         $this->assertStringContainsString('navigator.clipboard', $htmlFull);

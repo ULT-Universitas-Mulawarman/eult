@@ -80,7 +80,7 @@ $layananLabel = $subKategori . (!empty($kategoriNama) && $kategoriNama !== '-' ?
 $mhsLabel     = ($dataMhs !== false && trim((string) $dataMhs) !== '') ? trim((string) $dataMhs) : '-';
 $pesanLabel   = trim((string) $pesan) !== '' ? trim((string) $pesan) : '-';
 
-$copyDetailHtml = implode("<br>\n", [
+$copyDetailHtml = implode("<br><br>\n", [
     '<b>DETAIL TIKET E-ULT</b>',
     '<b>Nomor Tiket:</b> ' . esc($trackingId, 'html'),
     '<b>Nama:</b> ' . esc($namaPemohon, 'html'),
@@ -94,7 +94,7 @@ $copyDetailHtml = implode("<br>\n", [
     '<b>Status Tiket:</b> ' . esc($statusNama, 'html'),
 ]);
 
-$copyDetailText = implode("\n", [
+$copyDetailText = implode("\n\n", [
     'DETAIL TIKET E-ULT',
     'Nomor Tiket: ' . $trackingId,
     'Nama: ' . $namaPemohon,

@@ -1211,6 +1211,98 @@ class AdminViewsTest extends CIUnitTestCase
         $this->assertStringContainsString('for="berkasKeterangan"', $htmlForm);
         $this->assertStringContainsString('id="berkasKeterangan"', $htmlForm);
     }
+
+    /**
+     * Memastikan Master Unit menampilkan data pejabat penandatangan pada daftar dan form edit.
+     */
+    public function testUnitViewsRenderPejabatPenandatanganFields(): void
+    {
+        $renderer = service('renderer');
+
+        // 1. Halaman daftar unit menampilkan kolom pejabat penandatangan & fallback kosong
+        $renderer->resetData();
+        $htmlIndex = $renderer->setData([
+            'page_judul' => 'Unit Kerja',
+            'user_group' => ['susrSgroupNama' => 'ADMIN'],
+            'create_url' => base_url('unit/create/'),
+            'update_url' => base_url('unit/update/'),
+            'delete_url' => base_url('unit/delete/'),
+            'datas' => [
+                [
+                    'unitId'             => 2,
+                    'unitKode'           => '0101',
+                    'unitNama'           => 'Bidang Akademik',
+                    'unitPejabatJabatan' => 'Wakil Rektor Bidang Akademik',
+                    'unitPejabatNama'    => 'Prof. Dr. Pejabat Baru, M.Si',
+                    'unitPejabatNIP'     => '197001012000011001',
+                    'unitDisplay'        => 1,
+                ],
+                [
+                    'unitId'             => 3,
+                    'unitKode'           => '010101',
+                    'unitNama'           => 'Unit Tanpa Pejabat',
+                    'unitPejabatJabatan' => null,
+                    'unitPejabatNama'    => null,
+                    'unitPejabatNIP'     => null,
+                    'unitDisplay'        => null,
+                ],
+            ],
+        ])->render('pages/unit/index');
+
+        $this->assertStringContainsString('Pejabat Penandatangan', $htmlIndex);
+        $this->assertStringContainsString('Prof. Dr. Pejabat Baru, M.Si', $htmlIndex);
+        $this->assertStringContainsString('Wakil Rektor Bidang Akademik', $htmlIndex);
+        $this->assertStringContainsString('NIP. 197001012000011001', $htmlIndex);
+        $this->assertStringContainsString('Aktif di Hak Akses Unit', $htmlIndex);
+        $this->assertStringContainsString('Unit Tanpa Pejabat', $htmlIndex);
+
+        // 2. Form ubah unit merender seluruh field pejabat (di-trim) & checkbox unitDisplay
+        $renderer->resetData();
+        $htmlForm = $renderer->setData([
+            'page_judul'  => 'Unit Kerja',
+            'user_group'  => ['susrSgroupNama' => 'ADMIN'],
+            'save_url'    => base_url('unit/save/'),
+            'back_url'    => base_url('unit'),
+            'status_page' => 'Update',
+            'datas'       => [
+                'unitId'             => 2,
+                'unitKode'           => '0101',
+                'unitNama'           => 'Bidang Akademik',
+                'unitPejabatJabatan' => "\tWakil Rektor Bidang Akademik ",
+                'unitPejabatNama'    => ' Prof. Dr. Pejabat Baru, M.Si ',
+                'unitPejabatNIP'     => ' 197001012000011001 ',
+                'unitPejabatGol'     => ' IV/c ',
+                'unitDisplay'        => 1,
+            ],
+        ])->render('pages/unit/form');
+
+        $dom = new \DOMDocument();
+        $previousLibxmlState = libxml_use_internal_errors(true);
+        $dom->loadHTML($htmlForm);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousLibxmlState);
+        $xpath = new \DOMXPath($dom);
+
+        $nilaiInput = static function (string $name) use ($xpath): string {
+            $node = $xpath->query('//input[@name="' . $name . '" and @type!="hidden"]')->item(0)
+                ?? $xpath->query('//input[@name="' . $name . '"]')->item(0);
+
+            return $node instanceof \DOMElement ? $node->getAttribute('value') : '';
+        };
+
+        $this->assertSame('2', $nilaiInput('unitIdOld'));
+        $this->assertSame('0101', $nilaiInput('unitKode'));
+        $this->assertSame('Bidang Akademik', $nilaiInput('unitNama'));
+        $this->assertSame('Wakil Rektor Bidang Akademik', $nilaiInput('unitPejabatJabatan'));
+        $this->assertSame('Prof. Dr. Pejabat Baru, M.Si', $nilaiInput('unitPejabatNama'));
+        $this->assertSame('197001012000011001', $nilaiInput('unitPejabatNIP'));
+        $this->assertSame('IV/c', $nilaiInput('unitPejabatGol'));
+
+        $checkboxDisplay = $xpath->query('//input[@type="checkbox" and @name="unitDisplay"]')->item(0);
+        $this->assertInstanceOf(\DOMElement::class, $checkboxDisplay);
+        $this->assertTrue($checkboxDisplay->hasAttribute('checked'));
+        $this->assertStringContainsString('Kembali ke Daftar Unit', $htmlForm);
+    }
 }
 
 
